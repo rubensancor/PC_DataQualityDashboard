@@ -1,0 +1,58 @@
+rule_id,source_rule,desc
+pc_tx_01_single_transplant_per_patient,Conformance,Rule 0.32: A patient must have at most one transplant in the clinical trial
+PC_LIVER_01,Completeness,covered_by_omop_required
+PC_LIVER_02,Completeness,covered_by_omop_required
+PC_RENAL_01,Completeness,covered_by_omop_required
+PC_RENAL_02,Completeness,covered_by_omop_required
+pc_tx_combined_01_liver_requires_kidney_side,Conformance,"Rule 0.34: If liver transplant is recorded as part of a combined transplant, kidney transplant procedure 4322471 must also be recorded"
+pc_pra_max_01_range_0_100,Plausibility,Rule 0.26: Pre-transplant PRA max must be between 0 and 100 percent
+pc_pra_last_01_range_0_100,Plausibility,Rule 0.16: Pre-transplant PRA last must be between 0 and 100 percent
+pc_donor_age_01_range_0_99,Plausibility,Rule 0.28: Age at donation  must be within [99]
+pc_vitals_sbp_01_range_0_300,Plausibility,Rule 0.21: Systolic blood pressure (mmHg) must be within [0–300]
+pc_vitals_dbp_01_range_0_150,Plausibility,Rule 0.19: Diastolic blood pressure (mmHg) must be within [0–150]
+pc_vitals_hr_01_range_0_300,Plausibility,Rule 0.20: Heart rate must be within [0–300]
+pc_vitals_spo2_01_range_0_100,Plausibility,Rule 0.22: Oxygen saturation must be within [0–100]
+pc_vitals_temp_01_range_34_45,Plausibility,Rule 0.23: Body temperature must be within [34–45]
+pc_patient_gender_01_allowlist_male_female,Conformance,Rule 0.29: Trial constraint: sex at birth must be Male or Female
+pc_abo_blood_group_01_allowlist_abo,Conformance,"Rule 0.10: ABO blood group must be A, B, AB, or O. Applies to both patient and donor records; OMOP does not natively distinguish roles."
+pc_rh_factor_01_allowlist_pos_neg,Conformance,Rule 0.17: Rh factor must be Positive or Negative. Applies to both patient and donor records; OMOP does not natively distinguish roles.
+pc_donor_type_01_allowlist_living_deceased,Conformance,Rule 0.25: Donor type must be Living or Deceased
+pc_donor_liver_type_01_allowlist_entire_partial,Conformance,Rule 0.24: Donor liver graft type must be Entire or Partial
+pc_visit_type_01_allowlist_trial_visits,Conformance,Rule 0.44: Trial constraint: visit_type must be one of the PROTECT-CHILD visit concepts.
+pc_tx_type_01_allowed_patterns_liver_kidney_combined,Conformance,"Rule 0.41: tx_type is derived from procedure pattern: Liver-only (4076862), Kidney-only (4322471), or Combined (4076862 + 4322471)."
+pc_tx_biliary_anastomosis_01_allowlist,Conformance,Rule 0.33: Protocol-defined Conformance for type_surgical_biliary_anastomosis in liver transplantation.
+pc_birthdate_01_not_future_date,Plausibility,Rule 0.27: Birthdate (derived using year/month/day; missing month/day defaulted to 1) must not be in the future.
+pc_date_histological_diag_01_not_future,Plausibility,Rule 0.1: Histological diagnosis date (OBSERVATION_CONCEPT_ID=2000000042) must not be in the future.
+pc_date_histological_diag_02_not_before_birthdate,Plausibility,Rule 0.2: Histological diagnosis date (OBSERVATION_CONCEPT_ID=2000000042) must not be before derived birthdate.
+pc_primary_diagnosis_date_01_not_future,Plausibility,Rule 0.5: Primary diagnosis date (CONDITION_STATUS_CONCEPT_ID=32902) must not be in the future.
+pc_primary_diagnosis_date_02_not_before_birthdate,Plausibility,Rule 0.6: Primary diagnosis date (CONDITION_STATUS_CONCEPT_ID=32902) must not be before derived birthdate.
+pc_visit_date_01_not_future,Plausibility,Rule 0.42: Visit start date must not be in the future.
+pc_visit_date_02_not_before_birthdate,Plausibility,Rule 0.43: Visit start date must not be before derived birthdate.
+pc_tx_date_01_not_future,Plausibility,Rule 0.35: Transplant procedure date must not be in the future.
+pc_tx_date_02_not_before_birthdate,Plausibility,Rule 0.36: Transplant procedure date must not be before derived birthdate.
+pc_clinical_variable_date_01_not_future,Plausibility,Rule 0.13: Clinical variable measurement date must not be in the future.
+pc_clinical_variable_date_02_not_before_birthdate,Plausibility,Rule 0.14: Clinical variable measurement date must not be before derived birthdate.
+pc_clinical_variable_date_03_not_before_visit_date,Plausibility,Rule 0.15: Clinical variable measurement date must not be before the patient's first recorded visit date.
+pc_clinical_body_size_01_required_weight_height,Completeness,Rule 36: weight and height must be present for each visit; BMI is not mapped in the current OMOP workbook.
+pc_lab_result_01_required_value_unit,Completeness,Rule 73: present lab measurements must have result value and unit.
+pc_microbiology_01_required_result,Completeness,Rules 20-25 and 51-65: present microbiology measurements must have a result value.
+pc_pra_01_last_not_greater_than_max,Conformance,Rule 0.30: Last pre-transplant PRA value must not be greater than the maximum historical PRA value for the same patient.
+pc_allograft_hla_class_i_ab_01_allowlist,Conformance,"Rule 0.11: Allograft HLA Class I antibody typing must be restricted to HLA-A, HLA-B, or HLA-C as defined by the protocol."
+pc_allograft_hla_class_ii_ab_01_allowlist,Conformance,"Rule 0.12: Allograft HLA Class II antibody typing must be restricted to HLA-DR, HLA-DP, or HLA-DQ as defined by the protocol."
+pc_diag_liver_disease_02_allowed_concepts,Conformance,Rule 0.3: diag_liver_disease records must be marked as primary diagnosis (condition_status_concept_id = 32902); the new OMOP mapping does not define a closed liver diagnosis concept allowlist.
+pc_diag_renal_disease_02_allowed_concepts,Conformance,Rule 0.4: diag_renal_disease records must be marked as primary diagnosis (condition_status_concept_id = 32902); the new OMOP mapping does not define a closed renal diagnosis concept allowlist.
+pc_donor_pre_ktx_dialysis_type_01_allowlist,Conformance,Rule 0.31: Donor pre-KTx dialysis type must be restricted to hemodialysis or peritoneal dialysis as defined by the protocol.
+pc_tx_intraoperative_complications_01_allowlist,Conformance,Rule 0.7: Intraoperative complications must be restricted to the protocol-defined concepts; 'other' must use the generic intraoperative complication concept.
+pc_tx_liver_no_2nd_warm_01,Plausibility,"Rule 0.18: If transplant type is Liver, 2_warm_ischemia_time must not be recorded."
+pc_tx_liver_no_nephrectomy_01,Plausibility,"Rule 0.40: If transplant type is Liver, nephrectomy_original_kidney must not be recorded."
+pc_tx_kidney_no_biliary_01,Plausibility,"Rule 0.37: If transplant type is Kidney, type_surgical_biliary_anastomosis must not be recorded."
+pc_tx_kidney_no_intraop_01,Plausibility,"Rule 0.8: If transplant type is Kidney, intraoperative_complications must not be recorded."
+pc_tx_kidney_no_intraop_other_01,Plausibility,"Rule 0.9: If transplant type is Kidney, intraoperative_complications_other must not be recorded."
+pc_tx_02_required_type_and_date,Completeness,Rules 2 and 11: transplant type and transplant date must be present for each patient.
+pc_primary_diagnosis_01_required,Completeness,Rule 10: primary diagnosis value and diagnosis date must be present for each patient.
+pc_tx_ischemia_time_01_required_cold_warm,Completeness,Rule 14: cold and warm ischemia time must be present for transplant patients.
+pc_tx_surgical_info_01_required_weight_ratio_vessel_mismatch,Completeness,Rule 13: D/R weight ratio and vessel mismatch must be present for transplant patients.
+pc_vitals_bp_01_dbp_not_greater_sbp,Plausibility,Rule 45: diastolic blood pressure must not be greater than systolic blood pressure.
+pc_vitals_01_required_core_values,Completeness,Rules 44 and 46: core vital sign values must be present for each visit.
+pc_immunology_abo_rh_01_required,Completeness,Rules 27 and 66: ABO blood group and Rh factor must be present.
+pc_pra_02_required_max_last,Completeness,Rule 69: max PRA and last PRA must be present for each patient.

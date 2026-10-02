@@ -1,0 +1,14 @@
+/* PC_DIAG_RENAL_DISEASE_02
+   Violations: diag_renal_disease rows not marked as primary diagnosis.
+*/
+
+SELECT
+  c.PERSON_ID,
+  c.CONDITION_OCCURRENCE_ID,
+  c.CONDITION_CONCEPT_ID,
+  c.CONDITION_STATUS_CONCEPT_ID,
+  c.CONDITION_START_DATE,
+  c.CONDITION_SOURCE_VALUE
+FROM @cdmDatabaseSchema.CONDITION_OCCURRENCE c
+WHERE c.CONDITION_SOURCE_VALUE = 'patient.diag_renal_disease'
+  AND COALESCE(c.CONDITION_STATUS_CONCEPT_ID, 0) <> 32902;

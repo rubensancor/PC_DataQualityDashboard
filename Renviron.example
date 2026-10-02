@@ -1,0 +1,11 @@
+# Copy this file to .Renviron in the project root and adjust the values.
+# .Renviron is git-ignored: never commit real credentials.
+
+# Folder where DatabaseConnector stores/looks for JDBC drivers
+# (Windows example: C:/JdbcDrivers, Linux/macOS example: ~/JdbcDrivers)
+DATABASECONNECTOR_JAR_FOLDER=C:/JdbcDrivers
+
+# Credentials of the OMOP CDM database
+# (for the mock database container described in README_mock_database.md: postgres / postgres)
+DQD_DB_USER=postgres
+DQD_DB_PASSWORD=postgres

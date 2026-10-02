@@ -1,0 +1,13 @@
+/* PC_DATE_HISTO_DIAG_01
+   Violations: histological diagnosis date in the future.
+*/
+
+SELECT
+  o.PERSON_ID,
+  o.OBSERVATION_DATE,
+  o.OBSERVATION_CONCEPT_ID,
+  o.OBSERVATION_ID
+FROM @cdmDatabaseSchema.OBSERVATION o
+WHERE o.OBSERVATION_CONCEPT_ID = 2000000042
+  AND o.OBSERVATION_DATE IS NOT NULL
+  AND o.OBSERVATION_DATE > current_date;

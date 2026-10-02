@@ -1,0 +1,9 @@
+{
+  "dbms": "postgresql",
+  "server": "localhost/protectchild_mock",
+  "port": 5432,
+  "pathToDriver": "",
+  "cdmDatabaseSchema": "cdm",
+  "resultsDatabaseSchema": "results",
+  "cdmVersion": "5.3"
+}

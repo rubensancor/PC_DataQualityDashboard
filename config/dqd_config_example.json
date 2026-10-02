@@ -1,0 +1,8 @@
+{
+  "dbms": "postgresql",
+  "server": "localhost/omop",
+  "port": 5432,
+  "pathToDriver": "",
+  "cdmDatabaseSchema": "cdm_schema",
+  "resultsDatabaseSchema": "results_schema"
+}
