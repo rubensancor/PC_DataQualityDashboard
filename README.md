@@ -12,6 +12,8 @@ The goal of this fork is to allow the execution and visualisation of:
     -   Trial design assumptions
     -   Transplant-specific conformance rules
 
+The custom PROTECT-CHILD rules implement the data quality checks identified by the project clinicians, as collected in the [PROTECT-CHILD data quality checks spreadsheet](https://docs.google.com/spreadsheets/d/12h4AOdNXUKVJaYagSO2K4HL9O2O34wmMB3WPe6afGDw/edit?gid=0#gid=0).
+
 All results (standard + custom) are integrated into the **same results table and dashboard**.
 
 The original upstream README is kept in [`README_DQD.md`](README_DQD.md).
