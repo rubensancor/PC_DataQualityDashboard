@@ -34,7 +34,11 @@ Each subfolder corresponds to an OMOP CDM table or domain.
 This file is **executed by the custom runner**.
 
 Requirements: - Valid PostgreSQL SQL - Returns **one row per violating
-record** - Read-only (no INSERT/UPDATE/DELETE)
+record** - Returns a **`person_id`** column: the patient the violation
+belongs to (alias it when the rule names it otherwise, e.g.
+`recipient_person_id AS person_id`). Cohort runs keep only the rows whose
+`person_id` is in the cohort, and a rule without it fails as `ERROR`. -
+Read-only (no INSERT/UPDATE/DELETE)
 
 Example:
 
