@@ -33,6 +33,7 @@ donor_age_rows AS (
   WHERE d.YEAR_OF_BIRTH IS NOT NULL
 )
 SELECT
+  recipient_person_id AS person_id,  -- the cohort subject, for cohort runs
   donor_person_id,
   recipient_person_id,
   transplant_date,

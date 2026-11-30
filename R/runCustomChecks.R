@@ -5,6 +5,17 @@
 #'
 #' Custom check SQL is currently available for PostgreSQL only.
 #'
+#' With `cohortDefinitionId`, each rule only reports violations of the cohort's
+#' subjects, as `executeDqChecks()` does for the standard checks. This needs
+#' every `*_violations.sql` to return a `person_id` column.
+#'
+#' @param cohortDefinitionId   The cohort to check; empty to check the whole database.
+#' @param cohortDatabaseSchema The schema of the cohort table.
+#' @param cohortTableName      The cohort table, with `cohort_definition_id` and `subject_id`.
+#' @param writeToTable         Whether to replace the custom rows of `writeTableName`.
+#'
+#' @return Invisibly, when not `sqlOnly`, a data frame with one row per custom rule.
+#'
 #' @keywords internal
 .runCustomChecks <- function(connectionDetails,
                              cdmDatabaseSchema,
@@ -13,7 +24,12 @@
                              sqlOnly = TRUE,
                              writeTableName = "dqdashboard_results",
                              dbms = NULL,
-                             cdmSourceName = "PROTECT-CHILD MOCK") {
+                             cdmSourceName = "PROTECT-CHILD MOCK",
+                             cohortDefinitionId = c(),
+                             cohortDatabaseSchema = resultsDatabaseSchema,
+                             cohortTableName = "cohort",
+                             writeToTable = TRUE) {
+  stopifnot(length(cohortDefinitionId) <= 1)
 
   # Dependencies used by DQD anyway
   if (!requireNamespace("readr", quietly = TRUE)) stop("Package 'readr' is required.")
@@ -69,12 +85,15 @@
     on.exit(DatabaseConnector::disconnect(conn), add = TRUE)
 
     # Remove results of previous custom runs (checkid is assigned by this runner)
-    DatabaseConnector::executeSql(
-      conn,
-      paste0("DELETE FROM ", resultsTable, " WHERE checkid LIKE 'CUSTOM!_%' ESCAPE '!';")
-    )
+    if (writeToTable) {
+      DatabaseConnector::executeSql(
+        conn,
+        paste0("DELETE FROM ", resultsTable, " WHERE checkid LIKE 'CUSTOM!_%' ESCAPE '!';")
+      )
+    }
   }
 
+  results <- list()
 
   for (i in seq_len(nrow(custom))) {
     checkName <- custom$checkName[i]
@@ -96,6 +115,10 @@
     }
 
     rendered <- do.call(SqlRender::render, c(list(sqlText), params))
+
+    if (length(cohortDefinitionId) > 0) {
+      rendered <- .restrictToCohort(rendered, cohortDatabaseSchema, cohortTableName, cohortDefinitionId)
+    }
 
     translated <- SqlRender::translate(rendered, targetDialect = dbms)
 
@@ -166,6 +189,32 @@
       # Make a stable checkid (string)
       checkId <- paste0("CUSTOM_", checkName)
 
+      results[[length(results) + 1]] <- data.frame(
+        checkId = checkId,
+        checkName = checkName,
+        checkLevel = custom$checkLevel[i],
+        checkDescription = custom$checkDescription[i],
+        cdmTableName = custom$kahnContext[i],
+        sqlFile = custom$sqlFile[i],
+        category = custom$kahnCategory[i],
+        subcategory = "Custom",
+        context = custom$kahnContext[i],
+        numViolatedRows = as.integer(ifelse(is.na(numViolated), 0, numViolated)),
+        pctViolatedRows = if (is.na(pctViolated) || is.infinite(pctViolated)) NA_real_ else pctViolated,
+        numDenominatorRows = if (is.na(numDenom)) NA_integer_ else as.integer(numDenom),
+        executionTime = executionTime,
+        isError = isError,
+        notApplicable = 0L,
+        failed = failed,
+        passed = passed,
+        error = if (is.null(errMsg)) NA_character_ else errMsg,
+        stringsAsFactors = FALSE
+      )
+
+      if (!writeToTable) {
+        next
+      }
+
       insertSql <- paste0(
         "INSERT INTO ", resultsTable, " (",
         paste(c(
@@ -234,5 +283,20 @@
     }
   }
 
-  invisible(NULL)
+  if (sqlOnly) {
+    return(invisible(NULL))
+  }
+  invisible(do.call(rbind, results))
+}
+
+#' Keep only the violations of a cohort's subjects
+#'
+#' @keywords internal
+.restrictToCohort <- function(sql, cohortDatabaseSchema, cohortTableName, cohortDefinitionId) {
+  sql <- sub("^﻿", "", sql)
+  sql <- sub("[;[:space:]]+$", "", sql)
+  sprintf(
+    "SELECT v.* FROM (\n%s\n) v\nWHERE v.person_id IN (SELECT subject_id FROM %s.%s WHERE cohort_definition_id = %d)",
+    sql, cohortDatabaseSchema, cohortTableName, as.integer(cohortDefinitionId)
+  )
 }

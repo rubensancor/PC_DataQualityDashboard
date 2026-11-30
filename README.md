@@ -80,6 +80,10 @@ The original upstream README is kept in [`README_DQD.md`](README_DQD.md).
 
 To execute against your own database, use `run_dqd_mock_db.R` as a template and point it to your configuration file.
 
+-   **On a cohort**: pass the same `cohortDefinitionId` (and, if needed, `cohortDatabaseSchema` and `cohortTableName`) to `executeDqChecks()` and `.runCustomChecks()`. The custom rules then report only the violations of the cohort's subjects (`person_id` in the cohort table).
+
+-   **Without writing to the database**: `.runCustomChecks(..., writeToTable = FALSE)` leaves `dqdashboard_results` untouched and returns the custom rule results as a data frame (one row per rule, the same fields as `executeDqChecks()`' `CheckResults`), as `executeDqChecks(..., writeToTable = FALSE)` does for the standard checks.
+
 ------------------------------------------------------------------------
 
 ## Viewing the custom rules in the dashboard
@@ -206,6 +210,7 @@ Custom PROTECT-CHILD rules are currently implemented for **PostgreSQL only** (`i
 
 -   **`% RECORDS` is 0% for custom rules.** The executed `*_violations.sql` files return the violating rows, so the runner only records the *number* of violated rows: no denominator is defined, and the percentage column in the dashboard shows 0% even when the rule fails. Use the `FAIL` status and the number of violated rows shown in the check details instead. (The runner does record a percentage if a `*_violations.sql` returns `num_violated_rows`, `num_denominator_rows` and `pct_violated_rows` columns, but no current rule does.)
 -   Custom rules have no failure thresholds: any violation makes the rule `FAIL`.
+-   On a cohort, a rule that returns `num_violated_rows` instead of violating rows cannot be filtered and reports `ERROR`.
 -   Custom rules are reported at `TABLE` level, regardless of the `checkLevels` argument of `executeDqChecks()`.
 
 ------------------------------------------------------------------------
