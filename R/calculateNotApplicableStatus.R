@@ -131,9 +131,12 @@
     )
 
   # Look up empty tables and add variable tableIsEmpty to checkResults
+  # A check that errored has no denominator; it would add a second row for its
+  # table, and the join below would then duplicate every check of that table.
   emptyTables <- checkResults %>%
     dplyr::filter(
-      .data$checkName == "measureValueCompleteness"
+      .data$checkName == "measureValueCompleteness",
+      !is.na(.data$numDenominatorRows)
     ) %>%
     dplyr::mutate(
       .data$cdmTableName,
